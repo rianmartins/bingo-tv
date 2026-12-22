@@ -33,6 +33,13 @@
   box-sizing: border-box;
 }
 
+body {
+  margin: 0;
+  color: var(--wine);
+  font-family: var(--font-text);
+  font-weight: 600;
+}
+
 h1,
 h2,
 h3,

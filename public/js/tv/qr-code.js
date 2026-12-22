@@ -1,3 +1,4 @@
+import { byId } from '../shared/dom.js';
 import qrcode from '../vendor/qrcode-generator.js';
 
 const AUTO_SIZE = 0;
@@ -6,7 +7,7 @@ const ERROR_CORRECTION = 'M';
 const QUIET_ZONE = 4;
 
 /** Address that connects a phone. The part after # is never sent in page requests. */
-export function phoneUrl(gameId) {
+function phoneUrl(gameId) {
   return `${location.origin}/controle#${gameId}`;
 }
 
@@ -24,7 +25,7 @@ export function renderQrCode(gameId) {
     .join('');
   const size = count + QUIET_ZONE * 2;
 
-  document.getElementById('qr-code').innerHTML = `
+  byId('qr-code').innerHTML = `
     <svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">
       <path fill="#fff" d="M0 0h${size}v${size}H0z"/>
       <path fill="currentColor" d="${path}"/>

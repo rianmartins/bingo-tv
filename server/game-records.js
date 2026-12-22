@@ -9,8 +9,8 @@ export async function findRecord(id) {
   return record;
 }
 
-/** Saves a changed record, unless someone else changed the game first. */
-export function save(id, changed, previous) {
+/** Saves a changed record, unless someone else changed the game first. Returns whether it was saved. */
+export function saveIfUnchanged(id, changed, previous) {
   return getStore().update(id, changed, previous.game.revision);
 }
 
@@ -22,7 +22,7 @@ export async function changeRecord(id, change) {
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const record = await findRecord(id);
     const changed = change(record);
-    if (changed === record || (await save(id, changed, record))) return changed;
+    if (changed === record || (await saveIfUnchanged(id, changed, record))) return changed;
   }
   throw new HttpError(503, 'The game is changing too fast, try again');
 }

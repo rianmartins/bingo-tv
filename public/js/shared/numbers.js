@@ -1,5 +1,8 @@
 export const TOTAL_NUMBERS = 99;
 
+/** From 1 to 99, in order. */
+export const ALL_NUMBERS = Array.from({ length: TOTAL_NUMBERS }, (_, i) => i + 1);
+
 export const COLUMNS = ['B', 'I', 'N', 'G', 'O'];
 const NUMBERS_PER_COLUMN = 20;
 

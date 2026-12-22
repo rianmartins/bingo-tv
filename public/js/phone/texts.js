@@ -23,14 +23,16 @@ export const MESSAGES = {
   },
 };
 
-export function remainingText(drawnCount) {
+export function hintText(drawnCount, isRevealing) {
+  if (isRevealing) return 'Acompanhe na TV';
   const remaining = TOTAL_NUMBERS - drawnCount;
   if (drawnCount === 0) return 'Aguardando o primeiro sorteio';
   if (remaining === 0) return 'Sorteio completo';
   return remaining === 1 ? 'Falta 1 número' : `Faltam ${remaining} números`;
 }
 
-export function drawButtonText(drawnCount) {
+export function drawButtonText(drawnCount, isRevealing) {
+  if (isRevealing) return 'Sorteando…';
   if (drawnCount === 0) return 'Sortear número';
   if (drawnCount === TOTAL_NUMBERS) return 'Todos os números foram sorteados';
   return 'Sortear próximo número';

@@ -1,3 +1,4 @@
+import { byId } from '../shared/dom.js';
 import { ApiError, fetchGame, joinGame, sendAction } from '../shared/game-api.js';
 import { isNewDraw } from '../shared/game-changes.js';
 import { render, renderMessage } from './render.js';
@@ -5,10 +6,9 @@ import { loadSession } from './session.js';
 import { MESSAGES } from './texts.js';
 
 const POLL_INTERVAL_MS = 2000;
-/** Time for the TV to receive the number and finish its animation. */
+/** Time for the TV to receive the number (up to 1 s) and finish its animation (2.6 s). */
 const REVEAL_DELAY_MS = 4000;
 
-const byId = (id) => document.getElementById(id);
 const session = loadSession();
 
 /** Latest game from the server. */

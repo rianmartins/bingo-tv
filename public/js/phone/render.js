@@ -1,8 +1,7 @@
-import { createBoardCells, createElement, createRecentItems } from '../shared/number-views.js';
+import { byId, createElement } from '../shared/dom.js';
+import { createBoardCells, createRecentItems } from '../shared/number-views.js';
 import { COLUMNS, TOTAL_NUMBERS, columnLetter, formatNumber } from '../shared/numbers.js';
-import { boardText, drawButtonText, remainingText, restartText, voiceText } from './texts.js';
-
-const byId = (id) => document.getElementById(id);
+import { boardText, drawButtonText, hintText, restartText, voiceText } from './texts.js';
 
 /** @param {'message' | 'remote' | 'review'} name */
 function showScreen(name) {
@@ -24,7 +23,7 @@ function renderSpotlight(drawn, isRevealing) {
   const current = byId('current');
   current.textContent = latest ? formatNumber(latest) : '';
   current.classList.toggle('spotlight__number--empty', !latest);
-  byId('hint').textContent = isRevealing ? 'Acompanhe na TV' : remainingText(drawn.length);
+  byId('hint').textContent = hintText(drawn.length, isRevealing);
 }
 
 function renderBoard(drawn) {
@@ -43,7 +42,7 @@ function renderButtons({ drawn, isRevealing, isBlocked }) {
   const isEmpty = drawn.length === 0;
   const isComplete = drawn.length === TOTAL_NUMBERS;
 
-  byId('draw').textContent = isRevealing ? 'Sorteando…' : drawButtonText(drawn.length);
+  byId('draw').textContent = drawButtonText(drawn.length, isRevealing);
   byId('draw').disabled = isBlocked || isComplete;
   byId('undo').disabled = isBlocked || isEmpty;
   byId('restart').disabled = isBlocked || isEmpty;
@@ -56,7 +55,7 @@ function renderButtons({ drawn, isRevealing, isBlocked }) {
 /**
  * Shows the controls or the drawn numbers.
  * @param {object} state
- * @param {{ drawn: number[], boardVisible: boolean, muted: boolean }} state.game
+ * @param {import('../shared/game-api.js').PublicGame} state.game
  * @param {boolean} state.isReviewing Shows the drawn numbers.
  * @param {boolean} state.isRevealing A new number is about to appear on the TV.
  * @param {boolean} state.isSending

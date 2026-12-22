@@ -10,7 +10,6 @@ body {
   display: grid;
   place-items: center;
   height: 100vh;
-  margin: 0;
   overflow: hidden;
   background: repeating-linear-gradient(
     90deg,
@@ -18,9 +17,6 @@ body {
     var(--pink) 1.8rem 5.6rem,
     var(--red) 5.6rem 8.4rem
   );
-  color: var(--wine);
-  font-family: var(--font-text);
-  font-weight: 600;
 }
 
 .panel {

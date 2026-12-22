@@ -1,15 +1,9 @@
-import { TOTAL_NUMBERS, columnLetter, formatNumber } from './numbers.js';
+import { createElement } from './dom.js';
+import { ALL_NUMBERS, columnLetter, formatNumber } from './numbers.js';
 
 const RECENT_COUNT = 3;
 
 export const EMPTY = '—';
-
-export function createElement(tag, className, text = '') {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
 
 function createRecentItem(number, isLatest) {
   if (!number) return createElement('li', 'recent__item recent__item--empty', EMPTY);
@@ -35,8 +29,7 @@ export function createRecentItems(drawn) {
 export function createBoardCells(drawn) {
   const drawnSet = new Set(drawn);
   const latest = drawn.at(-1);
-  return Array.from({ length: TOTAL_NUMBERS }, (_, i) => {
-    const number = i + 1;
+  return ALL_NUMBERS.map((number) => {
     const cell = createElement('li', 'board__number', formatNumber(number));
     cell.classList.toggle('board__number--drawn', drawnSet.has(number));
     cell.classList.toggle('board__number--latest', number === latest);

@@ -17,8 +17,13 @@ export function createRecord() {
 }
 
 /** @param {GameRecord} record */
+export function isTv(record, key) {
+  return key === record.key;
+}
+
+/** @param {GameRecord} record */
 export function canControl(record, key) {
-  return Boolean(key) && (key === record.key || key === record.hostKey);
+  return Boolean(key) && (isTv(record, key) || key === record.hostKey);
 }
 
 /** Gives control to a phone and starts the game. */

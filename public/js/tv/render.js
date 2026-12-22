@@ -1,7 +1,6 @@
+import { byId } from '../shared/dom.js';
 import { EMPTY, createBoardCells, createRecentItems } from '../shared/number-views.js';
 import { TOTAL_NUMBERS, formatNumber } from '../shared/numbers.js';
-
-const byId = (id) => document.getElementById(id);
 
 function renderSpotlight(latest) {
   const current = byId('current');
@@ -20,8 +19,7 @@ export function renderNotice(text) {
 
 /**
  * Shows the game on the TV.
- * @param {{ started: boolean, drawn: number[], boardVisible: boolean }} game
- *   `drawn` is in draw order, oldest first.
+ * @param {import('../shared/game-api.js').PublicGame} game
  */
 export function render({ started, drawn, boardVisible }) {
   byId('connect').hidden = started;

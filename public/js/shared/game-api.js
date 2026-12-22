@@ -11,6 +11,17 @@ export class ApiError extends Error {
 
 /** @typedef {{ id: string, key: string }} Session */
 
+/**
+ * What the server tells the pages about a game.
+ *
+ * @typedef {object} PublicGame
+ * @property {number[]} drawn In draw order, oldest first.
+ * @property {boolean} started
+ * @property {boolean} boardVisible
+ * @property {boolean} muted
+ * @property {number} revision Goes up with every change.
+ */
+
 async function request(method, path, { id, key } = {}, body) {
   const url = id ? `${path}?id=${encodeURIComponent(id)}` : path;
   const response = await fetch(url, {
@@ -24,7 +35,7 @@ async function request(method, path, { id, key } = {}, body) {
   return response.json();
 }
 
-/** @returns {Promise<{ id: string, key: string, game: object }>} */
+/** @returns {Promise<{ id: string, key: string, game: PublicGame }>} */
 export function createGame() {
   return request('POST', GAME);
 }
@@ -37,7 +48,7 @@ export function deleteGame(session) {
   return request('DELETE', GAME, session);
 }
 
-/** @returns {Promise<{ game: object, canControl: boolean }>} */
+/** @returns {Promise<{ game: PublicGame, canControl: boolean }>} */
 export function fetchGame(session) {
   return request('GET', GAME, session);
 }

@@ -13,16 +13,19 @@ const record = (revision, drawnCount = 0) => ({
 /** Answers the commands the store uses, like Upstash's HTTP API. */
 async function startFakeUpstash(t) {
   const values = new Map();
+  const expirations = [];
   const commands = {
     GET: (key) => values.get(key) ?? null,
-    SET: (key, value) => {
+    SET: (key, value, _option, seconds) => {
       values.set(key, value);
+      expirations.push(seconds);
       return 'OK';
     },
     DEL: (key) => Number(values.delete(key)),
-    EVAL: (_script, _keyCount, key, value, revision) => {
+    EVAL: (_script, _keyCount, key, value, revision, seconds) => {
       if (!values.has(key) || JSON.parse(values.get(key)).game.revision !== revision) return 0;
       values.set(key, value);
+      expirations.push(seconds);
       return 1;
     },
   };
@@ -36,12 +39,15 @@ async function startFakeUpstash(t) {
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(() => server.close());
-  return `http://127.0.0.1:${server.address().port}`;
+  return { url: `http://127.0.0.1:${server.address().port}`, expirations };
 }
 
 const stores = {
   memory: () => createMemoryStore(),
-  redis: async (t) => createRedisStore({ url: await startFakeUpstash(t), token: TOKEN }),
+  redis: async (t) => {
+    const { url } = await startFakeUpstash(t);
+    return createRedisStore({ url, token: TOKEN });
+  },
 };
 
 for (const [name, createStore] of Object.entries(stores)) {
@@ -77,6 +83,16 @@ for (const [name, createStore] of Object.entries(stores)) {
 }
 
 test('redis store: reports a rejected request', async (t) => {
-  const store = createRedisStore({ url: await startFakeUpstash(t), token: 'wrong' });
+  const { url } = await startFakeUpstash(t);
+  const store = createRedisStore({ url, token: 'wrong' });
   await assert.rejects(store.get('a'), /WRONGPASS/);
+});
+
+test('redis store: every change keeps the game for another week', async (t) => {
+  const { url, expirations } = await startFakeUpstash(t);
+  const store = createRedisStore({ url, token: TOKEN });
+  await store.save('a', record(0));
+  await store.update('a', record(1), 0);
+  const week = 7 * 24 * 60 * 60;
+  assert.deepEqual(expirations, [week, week]);
 });

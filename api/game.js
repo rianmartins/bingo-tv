@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { canControl, createRecord } from '../server/game-access.js';
-import { findRecord, save } from '../server/game-records.js';
+import { canControl, createRecord, isTv } from '../server/game-access.js';
+import { findRecord, saveIfUnchanged } from '../server/game-records.js';
 import { applyAction, isAction, publicView } from '../server/game-rules.js';
 import { getStore } from '../server/game-store.js';
 import { HttpError, gameId, gameKey, handle, json, readBody } from '../server/http.js';
@@ -36,7 +36,7 @@ export const PATCH = handle(async (request) => {
   const game = applyAction(record.game, action, revision);
   if (game === record.game) return json({ game: publicView(game) });
 
-  const saved = await save(id, { ...record, game }, record);
+  const saved = await saveIfUnchanged(id, { ...record, game }, record);
   // Someone else changed the game first: return their result instead of acting twice.
   const current = saved ? game : (await findRecord(id)).game;
   return json({ game: publicView(current) });
@@ -46,7 +46,7 @@ export const PATCH = handle(async (request) => {
 export const DELETE = handle(async (request) => {
   const id = gameId(request);
   const record = await findRecord(id);
-  if (gameKey(request) !== record.key) throw new HttpError(403, 'Only the TV can do this');
+  if (!isTv(record, gameKey(request))) throw new HttpError(403, 'Only the TV can do this');
   await getStore().delete(id);
   return json({ deleted: true });
 });

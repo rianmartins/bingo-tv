@@ -63,7 +63,7 @@ The picture and the voice both play on the TV. An HDMI cable also works: choose 
 | The TV shows "Clique na tela para ativar a voz" | Click the page on the laptop, or press `F` |
 | There is no voice | Check that **Voz na TV** is on, under **Ver todos** on the phone. Then check the volume of the TV, the laptop and the Chrome tab |
 | The voice plays on the laptop instead of the TV | Stop casting, then cast again with **Cast tab** as the source, not the whole screen |
-| The phone says "Outro celular já controla este bingo" | Another phone has control. To swap, press `C` twice on the laptop and scan the QR code. The drawn numbers are kept |
+| The phone says "Outro celular já controla este bingo" | Another phone has control. To swap, close the page on the old phone, press `C` twice on the laptop and scan the QR code. The drawn numbers are kept |
 | The phone says "Este bingo não existe mais" | The game was replaced. Scan the QR code on the TV |
 | "Sem conexão" appears | Check the internet connection. The page reconnects by itself, and no number is lost |
 | The phone broke or ran out of battery | Keep playing with the laptop's keyboard, or press `C` twice to connect another phone |
@@ -140,7 +140,7 @@ public/
   index.html     TV page
   controle.html  Phone remote
   css/         Shared styles, TV layout and phone layout
-  js/shared/   Code used by both the TV and the phone
+  js/shared/   Code used by both pages. The server uses its number rules too
   js/tv/       TV page code
   js/phone/    Phone remote code
   js/vendor/   QR code library

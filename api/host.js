@@ -1,4 +1,4 @@
-import { addHost, removeHost } from '../server/game-access.js';
+import { addHost, isTv, removeHost } from '../server/game-access.js';
 import { changeRecord } from '../server/game-records.js';
 import { publicView } from '../server/game-rules.js';
 import { HttpError, gameId, gameKey, handle, json } from '../server/http.js';
@@ -25,7 +25,7 @@ export const PUT = handle(async (request) => {
 /** DELETE /api/host?id= removes the host phone. Only the TV page can do it. */
 export const DELETE = handle(async (request) => {
   const { game } = await changeRecord(gameId(request), (record) => {
-    if (gameKey(request) !== record.key) throw new HttpError(403, 'Only the TV can do this');
+    if (!isTv(record, gameKey(request))) throw new HttpError(403, 'Only the TV can do this');
     return removeHost(record);
   });
   return json({ game: publicView(game) });

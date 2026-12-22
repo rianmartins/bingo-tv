@@ -1,5 +1,5 @@
 /**
- * Whether the only difference is one more number, which is revealed with some
+ * Whether exactly one more number was drawn, which is revealed with some
  * suspense. A refresh, an undo or a new game is shown straight away.
  */
 export function isNewDraw(previous, next) {

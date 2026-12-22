@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import { TOTAL_NUMBERS } from '../public/js/shared/numbers.js';
+import { ALL_NUMBERS } from '../public/js/shared/numbers.js';
 
 /**
  * A game is a shuffled deck and how many of its numbers have been drawn.
@@ -12,13 +12,14 @@ import { TOTAL_NUMBERS } from '../public/js/shared/numbers.js';
  * @property {number} drawnCount
  * @property {boolean} started
  * @property {boolean} boardVisible Whether the TV shows the 01-99 board.
- * @property {boolean} [muted] Whether the voice on the TV is off.
+ * @property {boolean} [muted] Whether the voice on the TV is off. Missing in games
+ *   saved before the voice existed.
  * @property {number} revision
  */
 
 /** Fisher-Yates shuffle with a cryptographic random source. */
 function shuffledDeck() {
-  const deck = Array.from({ length: TOTAL_NUMBERS }, (_, i) => i + 1);
+  const deck = [...ALL_NUMBERS];
   for (let i = deck.length - 1; i > 0; i--) {
     const j = randomInt(i + 1);
     [deck[i], deck[j]] = [deck[j], deck[i]];

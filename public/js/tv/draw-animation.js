@@ -1,6 +1,8 @@
+import { byId, createElement } from '../shared/dom.js';
 import { isNewDraw } from '../shared/game-changes.js';
-import { TOTAL_NUMBERS, formatNumber } from '../shared/numbers.js';
+import { ALL_NUMBERS, TOTAL_NUMBERS, formatNumber } from '../shared/numbers.js';
 
+/** The phone's REVEAL_DELAY_MS depends on this. */
 const DURATION_MS = 2600;
 const REEL_LENGTH = 18;
 
@@ -15,9 +17,7 @@ const easeOut = (progress) => 1 - (1 - progress) ** 2;
  */
 export function buildReel(drawn, length = REEL_LENGTH) {
   const drawnSet = new Set(drawn);
-  const pending = Array.from({ length: TOTAL_NUMBERS }, (_, i) => i + 1).filter(
-    (number) => !drawnSet.has(number),
-  );
+  const pending = ALL_NUMBERS.filter((number) => !drawnSet.has(number));
   const reel = [];
   while (pending.length > 0 && reel.length < length - 1) {
     const options = pending.filter((number) => number !== reel.at(-1));
@@ -38,15 +38,10 @@ export function shouldAnimate(previous, next) {
 }
 
 function createReelElement(numbers) {
-  const reel = document.createElement('span');
-  reel.className = 'spotlight__reel';
+  const reel = createElement('span', 'spotlight__reel');
   // Screen readers only need the final number.
   reel.setAttribute('aria-hidden', 'true');
-  for (const number of numbers) {
-    const item = document.createElement('span');
-    item.textContent = formatNumber(number);
-    reel.append(item);
-  }
+  reel.append(...numbers.map((number) => createElement('span', '', formatNumber(number))));
   return reel;
 }
 
@@ -59,15 +54,15 @@ function createReelElement(numbers) {
 export function animateDraw(drawn, onFinish) {
   const numbers = buildReel(drawn);
   const reel = createReelElement(numbers);
-  const current = document.getElementById('current');
-  const cells = document.getElementById('board-numbers').children;
+  const current = byId('current');
+  const cells = byId('board-numbers').children;
   const startedAt = performance.now();
   let passingCell = null;
   let frame = null;
 
   current.classList.remove('spotlight__number--empty');
   current.replaceChildren(reel);
-  document.getElementById('hint').textContent = 'Sorteando…';
+  byId('hint').textContent = 'Sorteando…';
 
   function highlight(number) {
     const cell = cells[number - 1];

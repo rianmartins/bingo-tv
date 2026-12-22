@@ -34,16 +34,12 @@ body {
   justify-content: center;
   min-height: 100vh;
   min-height: 100dvh;
-  margin: 0;
   background: repeating-linear-gradient(
     90deg,
     var(--red) 0 7px,
     var(--pink) 7px 23px,
     var(--red) 23px 36px
   );
-  color: var(--wine);
-  font-family: var(--font-text);
-  font-weight: 600;
   text-align: center;
   -webkit-text-size-adjust: 100%;
 }
