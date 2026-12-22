@@ -41,7 +41,7 @@ An HDMI cable also works. *These steps will be tested on the real TV in ticket 2
 
 ## Setup
 
-The site is hosted on Vercel, which serves the `public/` folder. There is no build step.
+The site is hosted on Vercel at [bingo-tv-one.vercel.app](https://bingo-tv-one.vercel.app), which serves the `public/` folder. There is no build step.
 
 *Coming soon: running the game locally (ticket 3) and connecting the database (ticket 5).*
 
