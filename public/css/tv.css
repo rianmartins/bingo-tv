@@ -306,3 +306,18 @@ body {
   height: 32rem;
   padding-top: 0.4rem;
 }
+
+/* Notices, such as a lost connection */
+
+.notice {
+  position: fixed;
+  bottom: 2.4rem;
+  left: 50%;
+  padding: 1.6rem 4rem;
+  transform: translateX(-50%);
+  border: 0.2rem solid var(--line-strong);
+  border-radius: 1.4rem;
+  background: var(--blush);
+  font-size: 3.6rem;
+  white-space: nowrap;
+}

@@ -9,7 +9,7 @@
     "node": "22.x"
   },
   "scripts": {
-    "dev": "npx --yes serve public",
+    "dev": "node scripts/dev-server.js",
     "test": "node --test"
   }
 }

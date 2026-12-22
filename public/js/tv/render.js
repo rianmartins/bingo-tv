@@ -51,18 +51,25 @@ function renderBoard(drawn, latest) {
   byId('board-numbers').replaceChildren(...cells);
 }
 
+/** Shows a short message over the screen, or hides it when the text is empty. */
+export function renderNotice(text) {
+  const notice = byId('notice');
+  notice.textContent = text;
+  notice.hidden = !text;
+}
+
 /**
  * Shows the game on the TV.
- * @param {{ connected: boolean, drawn: number[], boardVisible: boolean }} state
+ * @param {{ started: boolean, drawn: number[], boardVisible?: boolean }} game
  *   `drawn` is in draw order, oldest first.
  */
-export function render({ connected, drawn, boardVisible }) {
+export function render({ started, drawn, boardVisible = true }) {
   const latest = drawn.at(-1);
 
-  byId('connect').hidden = connected;
-  byId('game').hidden = !connected;
-  byId('count').hidden = !connected;
-  if (!connected) return;
+  byId('connect').hidden = started;
+  byId('game').hidden = !started;
+  byId('count').hidden = !started;
+  if (!started) return;
 
   byId('count').textContent = `${drawn.length} de ${TOTAL_NUMBERS} sorteados`;
   byId('game').classList.toggle('game--board-hidden', !boardVisible);
