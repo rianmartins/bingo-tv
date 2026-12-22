@@ -1,0 +1,78 @@
+# Bingo de Natal
+
+A 99-number Christmas bingo. The TV shows the draw, and one phone works as the remote control.
+
+> **Status:** design approved, development not started. Sections marked *coming soon* are filled in as each [ticket](docs/PLAN.md#tickets) is finished.
+
+## How it works
+
+1. Open the TV page in Chrome on a laptop and cast the tab to the TV.
+2. Scan the QR code on the TV with a phone. The first phone to connect becomes the host.
+3. The host draws the numbers, and players mark their printed cards.
+
+| B | I | N | G | O |
+|---|---|---|---|---|
+| 01-20 | 21-40 | 41-60 | 61-80 | 81-99 |
+
+## Controls
+
+Everything is controlled from the host's phone:
+
+| Button | What it does |
+|---|---|
+| Sortear número | Draws the next number |
+| Desfazer | Takes back the last number. It will be the next one drawn |
+| Novo jogo | Clears all drawn numbers, after a confirmation |
+| Ver todos | Opens the list of drawn numbers |
+| Mostrar no telão | Shows or hides the 01-99 board on the TV |
+
+The laptop's space bar also draws a number, as a backup.
+
+## Mirroring to the TV
+
+You need a TV with Chromecast or Google Cast, on the same network as the laptop.
+
+1. Open the TV page in Chrome.
+2. Open the Chrome menu and choose **Cast** (it may be under **Save and share**).
+3. Select the TV, with **Cast tab** as the source.
+4. Keep the tab open and the laptop awake during the game.
+
+An HDMI cable also works. *These steps will be tested on the real TV in ticket 2.*
+
+## Setup
+
+The site is hosted on Vercel, which serves the `public/` folder. There is no build step.
+
+*Coming soon: running the game locally (ticket 3) and connecting the database (ticket 5).*
+
+## Technical specs
+
+| Part | Choice |
+|---|---|
+| Pages | HTML, CSS and JavaScript, with no framework or build step |
+| Server | One Vercel function that owns the draw order |
+| Storage | Upstash Redis, connected through Vercel |
+| Sync | The TV page asks for updates every second |
+| Tests | Node.js built-in test runner |
+| Language | Brazilian Portuguese |
+
+## Design
+
+| TV: connect the phone | TV: during the draw |
+|---|---|
+| ![TV start screen with a QR code](docs/images/tv-connect.png) | ![TV screen with the current number and the board](docs/images/tv-draw.png) |
+
+| Phone: game controls | Phone: drawn numbers |
+|---|---|
+| <img src="docs/images/phone-game.png" width="260" alt="Phone remote with draw, undo and new game buttons"> | <img src="docs/images/phone-review.png" width="260" alt="Phone screen listing the drawn numbers"> |
+
+## Project structure
+
+```
+public/   Pages served by Vercel
+docs/     Plan and screenshots
+```
+
+## Plan
+
+Requirements, decisions and tickets are in [docs/PLAN.md](docs/PLAN.md).
