@@ -48,7 +48,7 @@ Out of scope: digital cards, automatic winner checking, game history, automatic 
 | Pairing | QR code on the TV page. The first phone to scan it becomes the host, and later scans are refused. The laptop can release the host if the phone has to be swapped |
 | Voice | Prerecorded audio files, one per number, played by the TV page |
 
-Why audio files: Chrome's built-in speech is free, but it is likely to play from the laptop instead of the TV when casting a tab. Ordinary page audio is carried by tab casting. Ticket 6 tests this.
+Why audio files: Chrome's built-in speech is free, but it is likely to play from the laptop instead of the TV when casting a tab. Ordinary page audio is carried by tab casting, which was confirmed on the real TV in ticket 6.
 
 ## Design phase (before any code)
 
@@ -102,7 +102,7 @@ Free Brazilian Portuguese audio for the 99 numbers, with an on/off switch on the
 Complete the setup, how-to-play, mirroring and troubleshooting instructions.
 **Acceptance test:** follow only the README and play a full round with the printed cards.
 
-Ticket 5 is done before ticket 4, so the phone remote can be tested at the public address.
+Ticket 5 was done before ticket 4, so the phone remote could be tested at the public address.
 
 Tickets 1-5 are enough to play on Christmas. Ticket 6 can be skipped if time is short.
 

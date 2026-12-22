@@ -2,13 +2,18 @@
 
 A 99-number Christmas bingo. The TV shows the draw, and one phone works as the remote control.
 
-> **Status:** in development. The game and the phone remote work; see the [tickets](docs/PLAN.md#tickets) for what comes next.
+## How to play
 
-## How it works
+You need a laptop with Chrome, a TV, a phone and printed bingo cards.
 
-1. Open the TV page in Chrome on a laptop and cast the tab to the TV.
-2. Scan the QR code on the TV with a phone. The first phone to connect becomes the host.
-3. The host draws the numbers, and players mark their printed cards.
+1. Open the [TV page](https://bingo-tv-one.vercel.app) in Chrome on the laptop. If an old game shows up, press `R` twice to start clean.
+2. [Mirror the page to the TV](#mirroring-to-the-tv).
+3. Scan the QR code on the TV with the host's phone. The first phone to connect gets control, so do this before the guests arrive.
+4. Tap **Sortear número**. The TV rolls the numbers, then shows and says the one drawn.
+5. Players mark their cards. When someone calls bingo, open **Ver todos** to check their numbers.
+6. For another round, tap **Novo jogo**. The phone stays connected.
+
+Each letter has its own range of numbers:
 
 | B | I | N | G | O |
 |---|---|---|---|---|
@@ -46,9 +51,23 @@ You need a TV with Chromecast or Google Cast, on the same network as the laptop.
 2. Open the Chrome menu and choose **Cast** (it may be under **Save and share**).
 3. Select the TV, with **Cast tab** as the source.
 4. Press `F` to make the page fullscreen, so it fills the TV. Chrome needs a key press or click like this one before it plays the voice.
-5. Keep the tab open and the laptop awake during the game.
+5. Keep the tab open and the laptop awake and plugged in during the game.
 
-An HDMI cable also works. *These steps will be tested on the real TV in ticket 2.*
+The picture and the voice both play on the TV. An HDMI cable also works: choose the TV as the sound output on the laptop.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| The TV doesn't appear in the Cast list | Check that the laptop and the TV are on the same Wi-Fi, not on a guest network, then restart the TV. If it still doesn't appear, use an HDMI cable |
+| The TV shows "Clique na tela para ativar a voz" | Click the page on the laptop, or press `F` |
+| There is no voice | Check that **Voz na TV** is on, under **Ver todos** on the phone. Then check the volume of the TV, the laptop and the Chrome tab |
+| The voice plays on the laptop instead of the TV | Stop casting, then cast again with **Cast tab** as the source, not the whole screen |
+| The phone says "Outro celular já controla este bingo" | Another phone has control. To swap, press `C` twice on the laptop and scan the QR code. The drawn numbers are kept |
+| The phone says "Este bingo não existe mais" | The game was replaced. Scan the QR code on the TV |
+| "Sem conexão" appears | Check the internet connection. The page reconnects by itself, and no number is lost |
+| The phone broke or ran out of battery | Keep playing with the laptop's keyboard, or press `C` twice to connect another phone |
+| The laptop page was closed | Open the same address in the same browser. The game continues where it stopped |
 
 ## Setup
 
