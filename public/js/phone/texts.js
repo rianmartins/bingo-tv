@@ -36,6 +36,14 @@ export function drawButtonText(drawnCount) {
   return 'Sortear próximo número';
 }
 
+export function boardText(isVisible) {
+  return isVisible ? 'A tabela está visível na TV' : 'A tabela está oculta na TV';
+}
+
+export function voiceText(isOn) {
+  return isOn ? 'A TV fala cada número' : 'A TV está sem voz';
+}
+
 export function restartText(drawnCount) {
   return drawnCount === 1
     ? 'O número já sorteado será apagado do telão.'

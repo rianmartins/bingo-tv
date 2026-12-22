@@ -25,6 +25,7 @@ Everything is controlled from the host's phone:
 | Novo jogo | Clears all drawn numbers, after a confirmation |
 | Ver todos | Opens the list of drawn numbers |
 | Mostrar no telão | Shows or hides the 01-99 board on the TV |
+| Voz na TV | Turns the voice that says each letter and number on or off |
 
 The laptop's keyboard also works, as a backup:
 
@@ -44,7 +45,7 @@ You need a TV with Chromecast or Google Cast, on the same network as the laptop.
 1. Open the TV page in Chrome.
 2. Open the Chrome menu and choose **Cast** (it may be under **Save and share**).
 3. Select the TV, with **Cast tab** as the source.
-4. Press `F` to make the page fullscreen, so it fills the TV.
+4. Press `F` to make the page fullscreen, so it fills the TV. Chrome needs a key press or click like this one before it plays the voice.
 5. Keep the tab open and the laptop awake during the game.
 
 An HDMI cable also works. *These steps will be tested on the real TV in ticket 2.*
@@ -69,6 +70,14 @@ To run the tests:
 npm test
 ```
 
+### Voice
+
+The audio files are already in `public/audio/`, so there is nothing to set up. To create them again, on a Mac:
+
+1. Install the voice generator: `pip install piper-tts`.
+2. Download `pt_BR-cadu-medium.onnx` and `pt_BR-cadu-medium.onnx.json` from [piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/pt/pt_BR/cadu/medium).
+3. Run `python scripts/generate-voice.py pt_BR-cadu-medium.onnx public/audio`.
+
 ### Database
 
 On Vercel, games are saved in Upstash Redis, because the TV and the phone need to share the same game. To host your own copy:
@@ -88,6 +97,7 @@ A game is deleted a week after its last change. No personal data is stored.
 | Storage | Upstash Redis, connected through Vercel |
 | Sync | The TV page asks for updates every second, and the phone every two seconds |
 | Pairing | QR code with the game's address. The first phone to open it becomes the host |
+| Voice | One recorded audio file per number, played by the TV page |
 | Tests | Node.js built-in test runner |
 | Language | Brazilian Portuguese |
 
@@ -106,7 +116,7 @@ A game is deleted a week after its last change. No personal data is stored.
 ```
 api/           Server functions: the game, and which phone hosts it
 server/        Game rules, access and storage
-scripts/       Local development server
+scripts/       Local development server and voice generator
 public/
   index.html     TV page
   controle.html  Phone remote
@@ -115,6 +125,7 @@ public/
   js/tv/       TV page code
   js/phone/    Phone remote code
   js/vendor/   QR code library
+  audio/       Voice for each number
   fonts/       Self-hosted fonts and their licenses
 tests/         Automated tests
 docs/          Plan and screenshots
@@ -126,4 +137,4 @@ Requirements, decisions and tickets are in [docs/PLAN.md](docs/PLAN.md).
 
 ## License
 
-The code is under the [MIT license](LICENSE). The fonts keep their own licenses: [Source Serif 4](public/fonts/source-serif-4-OFL.txt) (SIL Open Font License) and [Calligraffitti](public/fonts/calligraffitti-LICENSE.txt) (Apache 2.0). The QR code is made with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT).
+The code is under the [MIT license](LICENSE). The fonts keep their own licenses: [Source Serif 4](public/fonts/source-serif-4-OFL.txt) (SIL Open Font License) and [Calligraffitti](public/fonts/calligraffitti-LICENSE.txt) (Apache 2.0). The QR code is made with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT). The audio was generated with [Piper](https://github.com/OHF-voice/piper1-gpl) and its Cadu voice, trained on [public domain recordings](https://github.com/OHF-Voice/voice-datasets) (CC0).

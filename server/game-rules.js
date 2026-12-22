@@ -12,6 +12,7 @@ import { TOTAL_NUMBERS } from '../public/js/shared/numbers.js';
  * @property {number} drawnCount
  * @property {boolean} started
  * @property {boolean} boardVisible Whether the TV shows the 01-99 board.
+ * @property {boolean} [muted] Whether the voice on the TV is off.
  * @property {number} revision
  */
 
@@ -32,6 +33,7 @@ export function createGame() {
     drawnCount: 0,
     started: false,
     boardVisible: true,
+    muted: false,
     revision: 0,
   };
 }
@@ -48,6 +50,8 @@ const actions = {
     game.started ? { ...game, deck: shuffledDeck(), drawnCount: 0 } : game,
   showBoard: (game) => (game.boardVisible ? game : { ...game, boardVisible: true }),
   hideBoard: (game) => (game.boardVisible ? { ...game, boardVisible: false } : game),
+  mute: (game) => (game.muted ? game : { ...game, muted: true }),
+  unmute: (game) => (game.muted ? { ...game, muted: false } : game),
 };
 
 export const isAction = (name) => Object.hasOwn(actions, name);
@@ -68,6 +72,6 @@ export function applyAction(game, action, revision) {
 }
 
 /** What the screens may see. The numbers still to be drawn stay on the server. */
-export function publicView({ deck, drawnCount, started, boardVisible, revision }) {
-  return { drawn: deck.slice(0, drawnCount), started, boardVisible, revision };
+export function publicView({ deck, drawnCount, started, boardVisible, muted = false, revision }) {
+  return { drawn: deck.slice(0, drawnCount), started, boardVisible, muted, revision };
 }

@@ -130,6 +130,7 @@ byId('undo').addEventListener('click', () => act('undo'));
 byId('toggle-board').addEventListener('click', () =>
   act(game.boardVisible ? 'hideBoard' : 'showBoard'),
 );
+byId('toggle-voice').addEventListener('click', () => act(game.muted ? 'unmute' : 'mute'));
 byId('open-review').addEventListener('click', () => setReviewing(true));
 byId('close-review').addEventListener('click', () => setReviewing(false));
 

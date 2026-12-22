@@ -120,6 +120,7 @@ test('responses never reveal the keys or the numbers still to come', async () =>
   assert.deepEqual(Object.keys(body.game).sort(), [
     'boardVisible',
     'drawn',
+    'muted',
     'revision',
     'started',
   ]);

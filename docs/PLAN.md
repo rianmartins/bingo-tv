@@ -95,7 +95,7 @@ Connect the Redis database to the Vercel project created in ticket 1.
 **Acceptance test:** open the public address on the laptop, draw some numbers, then refresh and find the same game.
 
 ### 6. Voice (optional)
-Free Brazilian Portuguese audio for the 99 numbers, with an on/off switch.
+Free Brazilian Portuguese audio for the 99 numbers, with an on/off switch on the phone. It says only the letter and number, such as "Letra B, número sete", when the number is revealed.
 **Acceptance test:** cast the tab and check that the sound comes from the TV. If it can't be free, or doesn't work, we drop it.
 
 ### 7. Rehearsal and final README

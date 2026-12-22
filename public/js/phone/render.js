@@ -1,6 +1,6 @@
 import { createBoardCells, createElement, createRecentItems } from '../shared/number-views.js';
 import { COLUMNS, TOTAL_NUMBERS, columnLetter, formatNumber } from '../shared/numbers.js';
-import { drawButtonText, remainingText, restartText } from './texts.js';
+import { boardText, drawButtonText, remainingText, restartText, voiceText } from './texts.js';
 
 const byId = (id) => document.getElementById(id);
 
@@ -50,19 +50,20 @@ function renderButtons({ drawn, isRevealing, isBlocked }) {
   byId('restart').classList.toggle('button--primary', isComplete);
   byId('confirm-restart').disabled = isBlocked || isEmpty;
   byId('toggle-board').disabled = isBlocked;
+  byId('toggle-voice').disabled = isBlocked;
 }
 
 /**
  * Shows the controls or the drawn numbers.
  * @param {object} state
- * @param {{ drawn: number[], boardVisible: boolean }} state.game
+ * @param {{ drawn: number[], boardVisible: boolean, muted: boolean }} state.game
  * @param {boolean} state.isReviewing Shows the drawn numbers.
  * @param {boolean} state.isRevealing A new number is about to appear on the TV.
  * @param {boolean} state.isSending
  * @param {boolean} state.isOffline
  */
 export function render({ game, isReviewing, isRevealing, isSending, isOffline }) {
-  const { drawn, boardVisible } = game;
+  const { drawn, boardVisible, muted } = game;
 
   showScreen(isReviewing ? 'review' : 'remote');
   byId('count').textContent = `${drawn.length} de ${TOTAL_NUMBERS}`;
@@ -70,9 +71,9 @@ export function render({ game, isReviewing, isRevealing, isSending, isOffline })
   byId('recent').replaceChildren(...createRecentItems(drawn));
   byId('confirm-text').textContent = restartText(drawn.length);
   byId('toggle-board').setAttribute('aria-checked', boardVisible);
-  byId('toggle-text').textContent = boardVisible
-    ? 'A tabela está visível na TV'
-    : 'A tabela está oculta na TV';
+  byId('board-text').textContent = boardText(boardVisible);
+  byId('toggle-voice').setAttribute('aria-checked', !muted);
+  byId('voice-text').textContent = voiceText(!muted);
 
   renderSpotlight(drawn, isRevealing);
   renderBoard(drawn);

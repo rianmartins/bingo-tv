@@ -62,7 +62,7 @@ export async function releaseHost(session) {
 
 /**
  * @param {Session} session
- * @param {'start' | 'draw' | 'undo' | 'restart' | 'showBoard' | 'hideBoard'} action
+ * @param {'start' | 'draw' | 'undo' | 'restart' | 'showBoard' | 'hideBoard' | 'mute' | 'unmute'} action
  * @param {number} revision Revision of the game on screen.
  */
 export async function sendAction(session, action, revision) {

@@ -403,6 +403,17 @@ button:focus-visible {
   opacity: 0.6;
 }
 
+/* The switches already show their state, so short screens leave the text out. */
+@media (max-height: 760px) {
+  .toggle {
+    padding: 8px 14px;
+  }
+
+  .toggle__text {
+    display: none;
+  }
+}
+
 /* Message screen */
 
 .message {

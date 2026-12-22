@@ -6,10 +6,12 @@ import {
   releaseHost,
   sendAction,
 } from '../shared/game-api.js';
+import { isNewDraw } from '../shared/game-changes.js';
 import { animateDraw, shouldAnimate } from './draw-animation.js';
 import { renderQrCode } from './qr-code.js';
 import { render, renderNotice, renderReveal } from './render.js';
 import { loadSession, saveSession } from './session.js';
+import { isSoundBlocked, playVoice, prepareVoice, stopVoice } from './voice.js';
 
 const POLL_INTERVAL_MS = 1000;
 const CONFIRM_MS = 5000;
@@ -24,7 +26,10 @@ let stopAnimation = null;
 
 function updateNotice() {
   if (isOffline) renderNotice('Sem conexão. Tentando reconectar…');
-  else renderNotice(pending?.message ?? '');
+  else if (pending) renderNotice(pending.message);
+  else if (game && !game.muted && isSoundBlocked()) {
+    renderNotice('Clique na tela para ativar a voz');
+  } else renderNotice('');
 }
 
 function showGame(next) {
@@ -36,8 +41,15 @@ function showGame(next) {
 
   stopAnimation?.();
   stopAnimation = null;
+  updateNotice();
+  // Other changes, such as hiding the board, don't interrupt the voice.
+  if (next.muted || next.drawn.length !== previous?.drawn.length) stopVoice();
+  const isSpoken = isNewDraw(previous, next) && !next.muted;
+  if (isSpoken) prepareVoice(next.drawn.at(-1));
+
   if (!shouldAnimate(previous, next)) {
     render(next);
+    if (isSpoken) playVoice();
     return;
   }
   // The rest of the screen keeps the previous state until the number is revealed.
@@ -45,6 +57,7 @@ function showGame(next) {
   stopAnimation = animateDraw(next.drawn, () => {
     stopAnimation = null;
     renderReveal(next);
+    if (isSpoken) playVoice();
   });
 }
 
@@ -176,6 +189,9 @@ document.addEventListener('keydown', (event) => {
   event.preventDefault();
   shortcut();
 });
+
+// Any click or key allows sound, so the notice about it can go away.
+for (const type of ['click', 'keydown']) document.addEventListener(type, updateNotice);
 
 if (session) renderQrCode(session.id);
 poll();

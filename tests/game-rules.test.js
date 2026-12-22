@@ -58,3 +58,12 @@ test('the board can be hidden and shown without changing the draw', () => {
   assert.equal(act(hidden, 'hideBoard'), hidden);
   assert.equal(publicView(act(hidden, 'showBoard')).boardVisible, true);
 });
+
+test('the voice can be turned off and on', () => {
+  const game = startedGame();
+  assert.equal(publicView(game).muted, false);
+  const muted = act(game, 'mute');
+  assert.equal(publicView(muted).muted, true);
+  assert.equal(act(muted, 'mute'), muted);
+  assert.equal(publicView(act(muted, 'unmute')).muted, false);
+});
