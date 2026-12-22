@@ -76,3 +76,7 @@ docs/     Plan and screenshots
 ## Plan
 
 Requirements, decisions and tickets are in [docs/PLAN.md](docs/PLAN.md).
+
+## License
+
+[MIT](LICENSE)
