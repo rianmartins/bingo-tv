@@ -1,22 +1,23 @@
-import { ApiError, createGame, fetchGame, sendAction } from '../shared/game-api.js';
+import { ApiError, createGame, fetchGame, releaseHost, sendAction } from '../shared/game-api.js';
 import { animateDraw, shouldAnimate } from './draw-animation.js';
+import { renderQrCode } from './qr-code.js';
 import { render, renderNotice, renderReveal } from './render.js';
 import { loadSession, saveSession } from './session.js';
 
 const POLL_INTERVAL_MS = 1000;
-const RESTART_CONFIRM_MS = 5000;
+const CONFIRM_MS = 5000;
 
 let session = loadSession();
 let game = null;
 let isSending = false;
 let isOffline = false;
-let restartTimer = null;
+/** Action waiting for its key to be pressed again. */
+let pending = null;
 let stopAnimation = null;
 
 function updateNotice() {
   if (isOffline) renderNotice('Sem conexão. Tentando reconectar…');
-  else if (restartTimer) renderNotice('Pressione N de novo para começar um novo jogo');
-  else renderNotice('');
+  else renderNotice(pending?.message ?? '');
 }
 
 function showGame(next) {
@@ -48,6 +49,7 @@ function setOffline(value) {
 async function startNewSession() {
   const created = await createGame();
   session = saveSession(created);
+  renderQrCode(session.id);
   game = null;
   showGame(created.game);
 }
@@ -55,7 +57,8 @@ async function startNewSession() {
 async function loadGame() {
   if (!session) return startNewSession();
   try {
-    showGame(await fetchGame(session));
+    const response = await fetchGame(session);
+    showGame(response.game);
   } catch (error) {
     const isMissing = error instanceof ApiError && error.status === 404;
     if (!isMissing) throw error;
@@ -74,11 +77,12 @@ async function poll() {
   setTimeout(poll, POLL_INTERVAL_MS);
 }
 
-async function act(action) {
+/** Sends one change at a time. */
+async function send(request) {
   if (!game || isSending) return;
   isSending = true;
   try {
-    showGame(await sendAction(session, action, game.revision));
+    showGame(await request());
   } catch (error) {
     console.error(error);
     // A missing game is replaced by the next poll.
@@ -88,11 +92,7 @@ async function act(action) {
   }
 }
 
-function cancelRestart() {
-  clearTimeout(restartTimer);
-  restartTimer = null;
-  updateNotice();
-}
+const act = (action) => send(() => sendAction(session, action, game.revision));
 
 function startOrDraw() {
   // Wait for the number on screen to be revealed before drawing another.
@@ -100,17 +100,32 @@ function startOrDraw() {
   act(game?.started ? 'draw' : 'start');
 }
 
-/** Needs two presses, because it clears every drawn number. */
-function restart() {
-  if (!game?.started) return;
-  if (restartTimer) {
-    cancelRestart();
-    act('restart');
-  } else {
-    restartTimer = setTimeout(cancelRestart, RESTART_CONFIRM_MS);
-    updateNotice();
-  }
+function clearPending() {
+  clearTimeout(pending?.timer);
+  pending = null;
+  updateNotice();
 }
+
+/** Runs an action only when its key is pressed twice, to avoid accidents. */
+function confirmTwice(message, action) {
+  if (!game?.started) return;
+  const isConfirmed = pending?.message === message;
+  clearPending();
+  if (isConfirmed) {
+    action();
+    return;
+  }
+  pending = { message, timer: setTimeout(clearPending, CONFIRM_MS) };
+  updateNotice();
+}
+
+const restart = () =>
+  confirmTwice('Pressione N de novo para começar um novo jogo', () => act('restart'));
+
+const changePhone = () =>
+  confirmTwice('Pressione C de novo para conectar outro celular', () =>
+    send(() => releaseHost(session)),
+  );
 
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -122,6 +137,7 @@ const shortcuts = {
   ' ': startOrDraw,
   backspace: () => act('undo'),
   n: restart,
+  c: changePhone,
   f: toggleFullscreen,
 };
 
@@ -134,4 +150,5 @@ document.addEventListener('keydown', (event) => {
   shortcut();
 });
 
+if (session) renderQrCode(session.id);
 poll();

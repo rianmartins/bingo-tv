@@ -1,6 +1,6 @@
 export const TOTAL_NUMBERS = 99;
 
-const COLUMNS = ['B', 'I', 'N', 'G', 'O'];
+export const COLUMNS = ['B', 'I', 'N', 'G', 'O'];
 const NUMBERS_PER_COLUMN = 20;
 
 /** Column printed on the cards: B 1-20, I 21-40, N 41-60, G 61-80, O 81-99. */

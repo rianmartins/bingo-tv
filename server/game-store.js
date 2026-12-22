@@ -2,7 +2,7 @@ import { createMemoryStore } from './memory-store.js';
 import { createRedisStore } from './redis-store.js';
 
 /**
- * @typedef {{ key: string, game: import('./game-rules.js').Game }} GameRecord
+ * @typedef {import('./game-access.js').GameRecord} GameRecord
  *
  * @typedef {object} GameStore
  * @property {(id: string) => Promise<GameRecord | null>} get

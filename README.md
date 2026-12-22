@@ -2,7 +2,7 @@
 
 A 99-number Christmas bingo. The TV shows the draw, and one phone works as the remote control.
 
-> **Status:** in development. The game works on the laptop; the phone remote comes next. Sections marked *coming soon* are filled in as each [ticket](docs/PLAN.md#tickets) is finished.
+> **Status:** in development. The game and the phone remote work; see the [tickets](docs/PLAN.md#tickets) for what comes next.
 
 ## How it works
 
@@ -33,6 +33,7 @@ The laptop's keyboard also works, as a backup:
 | Space | Starts the game, then draws the next number |
 | Backspace | Takes back the last number |
 | N, twice | Starts a new game |
+| C, twice | Disconnects the phone and shows the QR code again, to connect another one. The drawn numbers are kept |
 | F | Turns fullscreen on or off |
 
 ## Mirroring to the TV
@@ -59,6 +60,8 @@ npm run dev
 
 Then open <http://localhost:3000>. Locally, games are kept in memory and are lost when the server stops.
 
+A real phone can't open `localhost`. To try the remote locally, open the QR code's address in another window: `http://localhost:3000/controle#` followed by the game ID saved in the TV page's `localStorage`.
+
 To run the tests:
 
 ```bash
@@ -80,9 +83,10 @@ A game is deleted a week after its last change. No personal data is stored.
 | Part | Choice |
 |---|---|
 | Pages | HTML, CSS and JavaScript, with no framework or build step |
-| Server | One Vercel function that owns the draw order |
+| Server | One Vercel function that owns the draw order and checks who may control the game |
 | Storage | Upstash Redis, connected through Vercel |
-| Sync | The TV page asks for updates every second |
+| Sync | The TV page asks for updates every second, and the phone every two seconds |
+| Pairing | QR code with the game's address. The first phone to open it becomes the host |
 | Tests | Node.js built-in test runner |
 | Language | Brazilian Portuguese |
 
@@ -99,14 +103,17 @@ A game is deleted a week after its last change. No personal data is stored.
 ## Project structure
 
 ```
-api/           Server function: create, read and change a game
-server/        Game rules and storage
+api/           Server function: create, join, read and change a game
+server/        Game rules, access and storage
 scripts/       Local development server
 public/
-  index.html   TV page
-  css/         Shared styles and TV layout
+  index.html     TV page
+  controle.html  Phone remote
+  css/         Shared styles, TV layout and phone layout
   js/shared/   Code used by both the TV and the phone
   js/tv/       TV page code
+  js/phone/    Phone remote code
+  js/vendor/   QR code library
   fonts/       Self-hosted fonts and their licenses
 tests/         Automated tests
 docs/          Plan and screenshots
@@ -118,4 +125,4 @@ Requirements, decisions and tickets are in [docs/PLAN.md](docs/PLAN.md).
 
 ## License
 
-The code is under the [MIT license](LICENSE). The fonts keep their own licenses: [Source Serif 4](public/fonts/source-serif-4-OFL.txt) (SIL Open Font License) and [Calligraffitti](public/fonts/calligraffitti-LICENSE.txt) (Apache 2.0).
+The code is under the [MIT license](LICENSE). The fonts keep their own licenses: [Source Serif 4](public/fonts/source-serif-4-OFL.txt) (SIL Open Font License) and [Calligraffitti](public/fonts/calligraffitti-LICENSE.txt) (Apache 2.0). The QR code is made with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT).

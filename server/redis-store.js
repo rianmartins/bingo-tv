@@ -9,7 +9,8 @@ redis.call('SET', KEYS[1], ARGV[1], 'EX', ARGV[3])
 return 1
 `;
 
-const keyFor = (id) => `bingo:game:${id}`;
+// The version changes when the saved format does, so old games are ignored.
+const keyFor = (id) => `bingo:v2:game:${id}`;
 
 /**
  * Keeps games in Upstash Redis, through its HTTP API. A game is deleted a week

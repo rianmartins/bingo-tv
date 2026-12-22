@@ -49,3 +49,12 @@ test('restart clears the numbers, reshuffles and stays started', () => {
   assert.notDeepEqual(restarted.deck, game.deck);
   assert.ok(restarted.revision > game.revision);
 });
+
+test('the board can be hidden and shown without changing the draw', () => {
+  const game = startedGame(3);
+  const hidden = act(game, 'hideBoard');
+  assert.equal(publicView(hidden).boardVisible, false);
+  assert.deepEqual(drawn(hidden), drawn(game));
+  assert.equal(act(hidden, 'hideBoard'), hidden);
+  assert.equal(publicView(act(hidden, 'showBoard')).boardVisible, true);
+});

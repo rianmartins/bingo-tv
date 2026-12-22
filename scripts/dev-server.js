@@ -23,7 +23,7 @@ async function serveApi(req, url) {
   const hasBody = req.method !== 'GET' && req.method !== 'HEAD';
   const chunks = hasBody ? await Array.fromAsync(req) : [];
   const body = chunks.length > 0 ? Buffer.concat(chunks) : undefined;
-  return handler(new Request(url, { method: req.method, body }));
+  return handler(new Request(url, { method: req.method, headers: req.headers, body }));
 }
 
 async function serveFile(pathname) {

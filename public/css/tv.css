@@ -154,9 +154,15 @@ body {
   font-size: 3.8rem;
 }
 
-.qr img {
+.qr__code {
   width: 55.5rem;
   height: 55.5rem;
+}
+
+.qr__code svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* Game screen */

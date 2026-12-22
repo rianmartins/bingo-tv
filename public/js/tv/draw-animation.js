@@ -1,3 +1,4 @@
+import { isNewDraw } from '../shared/game-changes.js';
 import { TOTAL_NUMBERS, formatNumber } from '../shared/numbers.js';
 
 const DURATION_MS = 2600;
@@ -26,14 +27,10 @@ export function buildReel(drawn, length = REEL_LENGTH) {
   return [...reel, drawn.at(-1)];
 }
 
-/**
- * Only a single new number is animated, not a refresh, an undo or a new game.
- * The last number has no others left to roll past.
- */
+/** The last number isn't animated, because it has no others left to roll past. */
 export function shouldAnimate(previous, next) {
   return (
-    previous?.started === true &&
-    next.drawn.length === previous.drawn.length + 1 &&
+    isNewDraw(previous, next) &&
     next.drawn.length < TOTAL_NUMBERS &&
     !document.hidden &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches

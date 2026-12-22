@@ -1,4 +1,5 @@
 const ENDPOINT = '/api/game';
+const TIMEOUT_MS = 8000;
 
 export class ApiError extends Error {
   constructor(status) {
@@ -7,25 +8,55 @@ export class ApiError extends Error {
   }
 }
 
-async function request(url, options) {
-  const response = await fetch(url, { cache: 'no-store', ...options });
+/** @typedef {{ id: string, key: string }} Session */
+
+async function request(method, { id, key } = {}, body) {
+  const url = id ? `${ENDPOINT}?id=${encodeURIComponent(id)}` : ENDPOINT;
+  const response = await fetch(url, {
+    method,
+    cache: 'no-store',
+    headers: key ? { 'X-Game-Key': key } : {},
+    body: body && JSON.stringify(body),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
   if (!response.ok) throw new ApiError(response.status);
   return response.json();
 }
 
 /** @returns {Promise<{ id: string, key: string, game: object }>} */
 export function createGame() {
-  return request(ENDPOINT, { method: 'POST' });
+  return request('POST');
 }
 
-export async function fetchGame({ id }) {
-  const { game } = await request(`${ENDPOINT}?id=${encodeURIComponent(id)}`);
+/** @returns {Promise<{ game: object, canControl: boolean }>} */
+export function fetchGame(session) {
+  return request('GET', session);
+}
+
+/**
+ * Makes this phone the host. Fails with status 409 if there already is one.
+ * @param {Session} session
+ */
+export async function joinGame(session) {
+  const { game } = await request('PUT', session);
   return game;
 }
 
-/** @param {'start' | 'draw' | 'undo' | 'restart'} action */
-export async function sendAction({ id, key }, action, revision) {
-  const body = JSON.stringify({ id, key, action, revision });
-  const { game } = await request(ENDPOINT, { method: 'PATCH', body });
+/**
+ * Removes the host phone, so another one can join.
+ * @param {Session} session
+ */
+export async function releaseHost(session) {
+  const { game } = await request('DELETE', session);
+  return game;
+}
+
+/**
+ * @param {Session} session
+ * @param {'start' | 'draw' | 'undo' | 'restart' | 'showBoard' | 'hideBoard'} action
+ * @param {number} revision Revision of the game on screen.
+ */
+export async function sendAction(session, action, revision) {
+  const { game } = await request('PATCH', session, { action, revision });
   return game;
 }

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a32325">
+  <title>Controle · Bingo de Natal</title>
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/calligraffitti-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/phone.css">
+  <script type="module" src="/js/phone/main.js"></script>
+</head>
+<body>
+  <main class="panel">
+    <header class="header">
+      <h1 class="header__title">Bingo de Natal</h1>
+      <p class="header__count" id="count" hidden></p>
+    </header>
+
+    <section class="screen" id="message" hidden>
+      <div class="message" role="status">
+        <h2 class="message__title" id="message-title"></h2>
+        <p class="message__text" id="message-text"></p>
+      </div>
+      <button class="button button--large" id="retry" type="button">Tentar novamente</button>
+    </section>
+
+    <section class="screen" id="remote" hidden>
+      <div class="spotlight">
+        <h2 class="spotlight__label">NÚMERO SORTEADO</h2>
+        <p class="spotlight__number" id="current" aria-live="polite"></p>
+        <p class="spotlight__hint" id="hint"></p>
+      </div>
+      <div class="recent">
+        <div class="recent__header">
+          <h2 class="recent__title">ÚLTIMOS NÚMEROS</h2>
+          <button class="recent__all" id="open-review" type="button">Ver todos</button>
+        </div>
+        <ol class="recent__list" id="recent"></ol>
+      </div>
+      <p class="notice" id="offline" role="status" hidden>Sem conexão.<br>Tentando reconectar…</p>
+      <button class="draw" id="draw" type="button"></button>
+      <div class="actions">
+        <button class="button" id="undo" type="button">Desfazer</button>
+        <button class="button" id="restart" type="button">Novo jogo</button>
+      </div>
+    </section>
+
+    <section class="screen" id="review" hidden>
+      <h2 class="review__title">Números já sorteados</h2>
+      <div class="board" id="board"></div>
+      <button class="toggle" id="toggle-board" type="button" role="switch">
+        <span>
+          <span class="toggle__title">Mostrar no telão</span>
+          <span class="toggle__text" id="toggle-text"></span>
+        </span>
+        <span class="toggle__switch"></span>
+      </button>
+      <button class="button button--large button--primary" id="close-review" type="button">Voltar ao sorteio</button>
+    </section>
+  </main>
+
+  <dialog class="dialog" id="confirm" aria-labelledby="confirm-title">
+    <h2 class="dialog__title" id="confirm-title">Começar um novo jogo?</h2>
+    <p class="dialog__text" id="confirm-text"></p>
+    <button class="button button--large button--primary" id="confirm-restart" type="button">Começar novo jogo</button>
+    <button class="button button--large" id="cancel-restart" type="button">Continuar jogando</button>
+  </dialog>
+</body>
+</html>

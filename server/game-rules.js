@@ -4,9 +4,15 @@ import { TOTAL_NUMBERS } from '../public/js/shared/numbers.js';
 /**
  * A game is a shuffled deck and how many of its numbers have been drawn.
  * `revision` goes up with every change, which lets the server recognize
- * requests based on an outdated screen.
+ * requests based on an outdated screen. While `started` is false, the TV shows
+ * the QR code and no numbers can be drawn.
  *
- * @typedef {{ deck: number[], drawnCount: number, started: boolean, revision: number }} Game
+ * @typedef {object} Game
+ * @property {number[]} deck
+ * @property {number} drawnCount
+ * @property {boolean} started
+ * @property {boolean} boardVisible Whether the TV shows the 01-99 board.
+ * @property {number} revision
  */
 
 /** Fisher-Yates shuffle with a cryptographic random source. */
@@ -21,7 +27,13 @@ function shuffledDeck() {
 
 /** @returns {Game} */
 export function createGame() {
-  return { deck: shuffledDeck(), drawnCount: 0, started: false, revision: 0 };
+  return {
+    deck: shuffledDeck(),
+    drawnCount: 0,
+    started: false,
+    boardVisible: true,
+    revision: 0,
+  };
 }
 
 const actions = {
@@ -30,8 +42,12 @@ const actions = {
     game.started && game.drawnCount < game.deck.length
       ? { ...game, drawnCount: game.drawnCount + 1 }
       : game,
-  undo: (game) => (game.drawnCount > 0 ? { ...game, drawnCount: game.drawnCount - 1 } : game),
-  restart: (game) => ({ ...game, deck: shuffledDeck(), drawnCount: 0 }),
+  undo: (game) =>
+    game.started && game.drawnCount > 0 ? { ...game, drawnCount: game.drawnCount - 1 } : game,
+  restart: (game) =>
+    game.started ? { ...game, deck: shuffledDeck(), drawnCount: 0 } : game,
+  showBoard: (game) => (game.boardVisible ? game : { ...game, boardVisible: true }),
+  hideBoard: (game) => (game.boardVisible ? { ...game, boardVisible: false } : game),
 };
 
 export const isAction = (name) => Object.hasOwn(actions, name);
@@ -52,6 +68,6 @@ export function applyAction(game, action, revision) {
 }
 
 /** What the screens may see. The numbers still to be drawn stay on the server. */
-export function publicView({ deck, drawnCount, started, revision }) {
-  return { drawn: deck.slice(0, drawnCount), started, revision };
+export function publicView({ deck, drawnCount, started, boardVisible, revision }) {
+  return { drawn: deck.slice(0, drawnCount), started, boardVisible, revision };
 }
