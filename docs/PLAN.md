@@ -12,6 +12,7 @@ Design: made in Figma. Screenshots are in the [README](../README.md#design).
 - All screen text is in Brazilian Portuguese.
 - Free Brazilian Portuguese voice. If it can't be free, it is dropped.
 - The phone has a screen to review every drawn number. A switch there shows or hides the 01-99 board on the TV. It starts visible.
+- On each draw, the TV rolls through numbers still in play for about 2.5 seconds before revealing the drawn one.
 - Refreshing either page doesn't lose the game.
 - Hosted on a personal Vercel account.
 

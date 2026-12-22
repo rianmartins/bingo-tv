@@ -187,16 +187,44 @@ body {
 }
 
 .spotlight__number {
+  width: 68.6rem;
   height: 38.6rem;
   padding-top: 6.9rem;
   color: var(--cream);
   font-size: 32rem;
   line-height: 31.2rem;
   letter-spacing: -0.8rem;
+  text-align: center;
 }
 
 .spotlight__number--empty {
   font-size: 24rem;
+}
+
+/* Column of numbers that rolls past during a draw. */
+.spotlight__number:has(.spotlight__reel) {
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 25% 92%, transparent);
+}
+
+.spotlight__reel {
+  display: block;
+  will-change: transform;
+}
+
+.spotlight__reel > span {
+  display: block;
+  height: 31.2rem;
+}
+
+.spotlight__number--revealed {
+  animation: reveal 0.5s ease-out;
+}
+
+@keyframes reveal {
+  40% {
+    transform: scale(1.15);
+  }
 }
 
 .spotlight__hint {
@@ -289,6 +317,11 @@ body {
 .board__number--latest {
   border-color: var(--red);
   background: var(--red);
+}
+
+.board__number--passing {
+  border-color: var(--line-strong);
+  background: var(--pink);
 }
 
 /* With the board hidden, the current number takes the full width. */

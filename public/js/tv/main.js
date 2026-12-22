@@ -1,5 +1,6 @@
 import { ApiError, createGame, fetchGame, sendAction } from '../shared/game-api.js';
-import { render, renderNotice } from './render.js';
+import { animateDraw, shouldAnimate } from './draw-animation.js';
+import { render, renderNotice, renderReveal } from './render.js';
 import { loadSession, saveSession } from './session.js';
 
 const POLL_INTERVAL_MS = 1000;
@@ -10,6 +11,7 @@ let game = null;
 let isSending = false;
 let isOffline = false;
 let restartTimer = null;
+let stopAnimation = null;
 
 function updateNotice() {
   if (isOffline) renderNotice('Sem conexão. Tentando reconectar…');
@@ -20,9 +22,22 @@ function updateNotice() {
 function showGame(next) {
   // A slow response can arrive after a newer one.
   if (game && next.revision < game.revision) return;
-  const hasChanged = next.revision !== game?.revision;
+  if (next.revision === game?.revision) return;
+  const previous = game;
   game = next;
-  if (hasChanged) render(game);
+
+  stopAnimation?.();
+  stopAnimation = null;
+  if (!shouldAnimate(previous, next)) {
+    render(next);
+    return;
+  }
+  // The rest of the screen keeps the previous state until the number is revealed.
+  render(previous);
+  stopAnimation = animateDraw(next.drawn, () => {
+    stopAnimation = null;
+    renderReveal(next);
+  });
 }
 
 function setOffline(value) {
@@ -79,6 +94,12 @@ function cancelRestart() {
   updateNotice();
 }
 
+function startOrDraw() {
+  // Wait for the number on screen to be revealed before drawing another.
+  if (stopAnimation) return;
+  act(game?.started ? 'draw' : 'start');
+}
+
 /** Needs two presses, because it clears every drawn number. */
 function restart() {
   if (!game?.started) return;
@@ -98,7 +119,7 @@ function toggleFullscreen() {
 
 // Keys are lowercase so shortcuts also work with Shift or Caps Lock.
 const shortcuts = {
-  ' ': () => act(game?.started ? 'draw' : 'start'),
+  ' ': startOrDraw,
   backspace: () => act('undo'),
   n: restart,
   f: toggleFullscreen,

@@ -16,6 +16,7 @@ function renderSpotlight(latest) {
   const current = byId('current');
   current.textContent = latest ? formatNumber(latest) : EMPTY;
   current.classList.toggle('spotlight__number--empty', !latest);
+  current.classList.remove('spotlight__number--revealed');
   byId('hint').textContent = latest ? 'Confira a sua cartela' : 'Aguardando o primeiro sorteio';
 }
 
@@ -78,4 +79,10 @@ export function render({ started, drawn, boardVisible = true }) {
   renderSpotlight(latest);
   renderRecent(drawn);
   renderBoard(drawn, latest);
+}
+
+/** Shows the game with an accent on the number that was just drawn. */
+export function renderReveal(game) {
+  render(game);
+  byId('current').classList.add('spotlight__number--revealed');
 }
