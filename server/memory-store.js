@@ -16,5 +16,9 @@ export function createMemoryStore() {
       records.set(id, structuredClone(record));
       return true;
     },
+
+    async delete(id) {
+      records.delete(id);
+    },
   };
 }

@@ -1,4 +1,11 @@
-import { ApiError, createGame, fetchGame, releaseHost, sendAction } from '../shared/game-api.js';
+import {
+  ApiError,
+  createGame,
+  deleteGame,
+  fetchGame,
+  releaseHost,
+  sendAction,
+} from '../shared/game-api.js';
 import { animateDraw, shouldAnimate } from './draw-animation.js';
 import { renderQrCode } from './qr-code.js';
 import { render, renderNotice, renderReveal } from './render.js';
@@ -56,10 +63,14 @@ async function startNewSession() {
 
 async function loadGame() {
   if (!session) return startNewSession();
+  const requested = session;
+  // A reset may replace the game while its request is on the way.
+  const isCurrent = () => requested === session;
   try {
-    const response = await fetchGame(session);
-    showGame(response.game);
+    const response = await fetchGame(requested);
+    if (isCurrent()) showGame(response.game);
   } catch (error) {
+    if (!isCurrent()) return;
     const isMissing = error instanceof ApiError && error.status === 404;
     if (!isMissing) throw error;
     await startNewSession();
@@ -77,12 +88,12 @@ async function poll() {
   setTimeout(poll, POLL_INTERVAL_MS);
 }
 
-/** Sends one change at a time. */
-async function send(request) {
+/** Makes one change at a time. */
+async function send(change) {
   if (!game || isSending) return;
   isSending = true;
   try {
-    showGame(await request());
+    await change();
   } catch (error) {
     console.error(error);
     // A missing game is replaced by the next poll.
@@ -92,7 +103,8 @@ async function send(request) {
   }
 }
 
-const act = (action) => send(() => sendAction(session, action, game.revision));
+const act = (action) =>
+  send(async () => showGame(await sendAction(session, action, game.revision)));
 
 function startOrDraw() {
   // Wait for the number on screen to be revealed before drawing another.
@@ -108,7 +120,6 @@ function clearPending() {
 
 /** Runs an action only when its key is pressed twice, to avoid accidents. */
 function confirmTwice(message, action) {
-  if (!game?.started) return;
   const isConfirmed = pending?.message === message;
   clearPending();
   if (isConfirmed) {
@@ -119,13 +130,28 @@ function confirmTwice(message, action) {
   updateNotice();
 }
 
-const restart = () =>
+function restart() {
+  if (!game?.started) return;
   confirmTwice('Pressione N de novo para começar um novo jogo', () => act('restart'));
+}
 
-const changePhone = () =>
+function changePhone() {
+  if (!game?.started) return;
   confirmTwice('Pressione C de novo para conectar outro celular', () =>
-    send(() => releaseHost(session)),
+    send(async () => showGame(await releaseHost(session))),
   );
+}
+
+/** Starts over with a new game and QR code. Phones that used the old one lose control. */
+function reset() {
+  confirmTwice('Pressione R de novo para recomeçar do zero', () =>
+    send(async () => {
+      const previous = session;
+      await startNewSession();
+      await deleteGame(previous);
+    }),
+  );
+}
 
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen();
@@ -138,6 +164,7 @@ const shortcuts = {
   backspace: () => act('undo'),
   n: restart,
   c: changePhone,
+  r: reset,
   f: toggleFullscreen,
 };
 

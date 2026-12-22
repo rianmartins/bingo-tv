@@ -10,7 +10,7 @@ const record = (revision, drawnCount = 0) => ({
   game: { deck: [3, 1, 2], drawnCount, started: true, revision },
 });
 
-/** Answers the three commands the store uses, like Upstash's HTTP API. */
+/** Answers the commands the store uses, like Upstash's HTTP API. */
 async function startFakeUpstash(t) {
   const values = new Map();
   const commands = {
@@ -19,6 +19,7 @@ async function startFakeUpstash(t) {
       values.set(key, value);
       return 'OK';
     },
+    DEL: (key) => Number(values.delete(key)),
     EVAL: (_script, _keyCount, key, value, revision) => {
       if (!values.has(key) || JSON.parse(values.get(key)).game.revision !== revision) return 0;
       values.set(key, value);
@@ -65,6 +66,13 @@ for (const [name, createStore] of Object.entries(stores)) {
     const store = await createStore(t);
     assert.equal(await store.update('missing', record(1), 0), false);
     assert.equal(await store.get('missing'), null);
+  });
+
+  test(`${name} store: a deleted game is gone`, async (t) => {
+    const store = await createStore(t);
+    await store.save('a', record(0));
+    await store.delete('a');
+    assert.equal(await store.get('a'), null);
   });
 }
 

@@ -42,7 +42,7 @@ Out of scope: digital cards, automatic winner checking, game history, automatic 
 | Part | Choice |
 |---|---|
 | Pages | HTML, CSS and JavaScript, no framework or build step |
-| Server | One Vercel function that owns the draw order and checks who may control the game |
+| Server | Vercel functions that own the draw order and check who may control the game |
 | Storage | Upstash Redis free tier, connected through Vercel |
 | Sync | The TV page asks for updates every second |
 | Pairing | QR code on the TV page. The first phone to scan it becomes the host, and later scans are refused. The laptop can release the host if the phone has to be swapped |

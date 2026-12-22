@@ -1,4 +1,5 @@
-const ENDPOINT = '/api/game';
+const GAME = '/api/game';
+const HOST = '/api/host';
 const TIMEOUT_MS = 8000;
 
 export class ApiError extends Error {
@@ -10,8 +11,8 @@ export class ApiError extends Error {
 
 /** @typedef {{ id: string, key: string }} Session */
 
-async function request(method, { id, key } = {}, body) {
-  const url = id ? `${ENDPOINT}?id=${encodeURIComponent(id)}` : ENDPOINT;
+async function request(method, path, { id, key } = {}, body) {
+  const url = id ? `${path}?id=${encodeURIComponent(id)}` : path;
   const response = await fetch(url, {
     method,
     cache: 'no-store',
@@ -25,12 +26,20 @@ async function request(method, { id, key } = {}, body) {
 
 /** @returns {Promise<{ id: string, key: string, game: object }>} */
 export function createGame() {
-  return request('POST');
+  return request('POST', GAME);
+}
+
+/**
+ * Deletes a game, which disconnects its phone.
+ * @param {Session} session
+ */
+export function deleteGame(session) {
+  return request('DELETE', GAME, session);
 }
 
 /** @returns {Promise<{ game: object, canControl: boolean }>} */
 export function fetchGame(session) {
-  return request('GET', session);
+  return request('GET', GAME, session);
 }
 
 /**
@@ -38,7 +47,7 @@ export function fetchGame(session) {
  * @param {Session} session
  */
 export async function joinGame(session) {
-  const { game } = await request('PUT', session);
+  const { game } = await request('PUT', HOST, session);
   return game;
 }
 
@@ -47,7 +56,7 @@ export async function joinGame(session) {
  * @param {Session} session
  */
 export async function releaseHost(session) {
-  const { game } = await request('DELETE', session);
+  const { game } = await request('DELETE', HOST, session);
   return game;
 }
 
@@ -57,6 +66,6 @@ export async function releaseHost(session) {
  * @param {number} revision Revision of the game on screen.
  */
 export async function sendAction(session, action, revision) {
-  const { game } = await request('PATCH', session, { action, revision });
+  const { game } = await request('PATCH', GAME, session, { action, revision });
   return game;
 }

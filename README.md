@@ -34,6 +34,7 @@ The laptop's keyboard also works, as a backup:
 | Backspace | Takes back the last number |
 | N, twice | Starts a new game |
 | C, twice | Disconnects the phone and shows the QR code again, to connect another one. The drawn numbers are kept |
+| R, twice | Starts over with a new game and a new QR code. The phone has to scan it again |
 | F | Turns fullscreen on or off |
 
 ## Mirroring to the TV
@@ -83,7 +84,7 @@ A game is deleted a week after its last change. No personal data is stored.
 | Part | Choice |
 |---|---|
 | Pages | HTML, CSS and JavaScript, with no framework or build step |
-| Server | One Vercel function that owns the draw order and checks who may control the game |
+| Server | Vercel functions that own the draw order and check who may control the game |
 | Storage | Upstash Redis, connected through Vercel |
 | Sync | The TV page asks for updates every second, and the phone every two seconds |
 | Pairing | QR code with the game's address. The first phone to open it becomes the host |
@@ -103,7 +104,7 @@ A game is deleted a week after its last change. No personal data is stored.
 ## Project structure
 
 ```
-api/           Server function: create, join, read and change a game
+api/           Server functions: the game, and which phone hosts it
 server/        Game rules, access and storage
 scripts/       Local development server
 public/

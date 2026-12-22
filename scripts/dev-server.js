@@ -4,9 +4,15 @@ import { createServer } from 'node:http';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as gameApi from '../api/game.js';
+import * as hostApi from '../api/host.js';
 
 const PORT = Number(process.env.PORT ?? 3000);
 const PUBLIC_DIR = fileURLToPath(new URL('../public', import.meta.url));
+
+const API_ROUTES = {
+  '/api/game': gameApi,
+  '/api/host': hostApi,
+};
 
 const CONTENT_TYPES = {
   '.css': 'text/css; charset=utf-8',
@@ -17,8 +23,8 @@ const CONTENT_TYPES = {
   '.woff2': 'font/woff2',
 };
 
-async function serveApi(req, url) {
-  const handler = gameApi[req.method];
+async function serveApi(api, req, url) {
+  const handler = api[req.method];
   if (!handler) return new Response(null, { status: 405 });
   const hasBody = req.method !== 'GET' && req.method !== 'HEAD';
   const chunks = hasBody ? await Array.fromAsync(req) : [];
@@ -44,8 +50,8 @@ async function serveFile(pathname) {
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, `http://localhost:${PORT}`);
-    const isApi = url.pathname === '/api/game';
-    const response = await (isApi ? serveApi(req, url) : serveFile(url.pathname));
+    const api = API_ROUTES[url.pathname];
+    const response = await (api ? serveApi(api, req, url) : serveFile(url.pathname));
     res.writeHead(response.status, Object.fromEntries(response.headers));
     res.end(Buffer.from(await response.arrayBuffer()));
   } catch (error) {

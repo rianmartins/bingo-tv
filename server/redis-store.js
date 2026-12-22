@@ -43,5 +43,9 @@ export function createRedisStore({ url, token }) {
       const args = [JSON.stringify(record), expectedRevision, EXPIRES_IN_SECONDS];
       return (await run('EVAL', UPDATE_IF_UNCHANGED, 1, keyFor(id), ...args)) === 1;
     },
+
+    async delete(id) {
+      await run('DEL', keyFor(id));
+    },
   };
 }

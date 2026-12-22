@@ -10,6 +10,7 @@ import { createRedisStore } from './redis-store.js';
  * @property {(id: string, record: GameRecord, expectedRevision: number) => Promise<boolean>} update
  *   Saves only if the stored game is still at `expectedRevision`, and returns
  *   whether it did.
+ * @property {(id: string) => Promise<void>} delete
  */
 
 /** @returns {GameStore} */

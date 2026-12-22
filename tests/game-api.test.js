@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import * as api from '../api/game.js';
+import * as gameApi from '../api/game.js';
+import * as hostApi from '../api/host.js';
 
 const PHONE = 'a'.repeat(32);
 const OTHER_PHONE = 'b'.repeat(32);
 
-async function call(method, { id, key, body } = {}) {
-  const url = new URL('http://localhost/api/game');
+async function call(method, { api = gameApi, id, key, body } = {}) {
+  const url = new URL('http://localhost/api');
   if (id) url.searchParams.set('id', id);
   const response = await api[method](
     new Request(url, {
@@ -26,8 +27,9 @@ async function newGame() {
     id,
     tv,
     read: (key) => call('GET', { id, key }),
-    join: (key) => call('PUT', { id, key }),
-    release: (key) => call('DELETE', { id, key }),
+    join: (key) => call('PUT', { api: hostApi, id, key }),
+    release: (key) => call('DELETE', { api: hostApi, id, key }),
+    remove: (key) => call('DELETE', { id, key }),
     act: (key, action, revision) => call('PATCH', { id, key, body: { action, revision } }),
   };
 }
@@ -101,6 +103,15 @@ test('a phone cannot release the host', async () => {
   assert.equal((await release(OTHER_PHONE)).status, 403);
 });
 
+test('only the TV can delete a game, which disconnects the phone', async () => {
+  const { tv, join, read, remove } = await newGame();
+  await join(PHONE);
+  assert.equal((await remove(PHONE)).status, 403);
+  assert.equal((await remove(tv)).status, 200);
+  assert.equal((await read(PHONE)).status, 404);
+  assert.equal((await join(PHONE)).status, 404);
+});
+
 test('responses never reveal the keys or the numbers still to come', async () => {
   const { join, read } = await newGame();
   await join(PHONE);
@@ -118,7 +129,7 @@ test('invalid requests are rejected', async () => {
   const { id, tv, join, act } = await newGame();
   assert.equal((await call('GET', { id: 'missing' })).status, 404);
   assert.equal((await call('GET')).status, 404);
-  assert.equal((await call('PUT', { id: 'missing', key: PHONE })).status, 404);
+  assert.equal((await call('PUT', { api: hostApi, id: 'missing', key: PHONE })).status, 404);
   assert.equal((await join('short')).status, 400);
   assert.equal((await call('PATCH', { id, key: tv, body: null })).status, 400);
   assert.equal((await act(tv, 'toString', 0)).status, 400);
