@@ -2,7 +2,7 @@
 
 A 99-number Christmas bingo. The TV shows the draw, and one phone works as the remote control.
 
-> **Status:** design approved, development not started. Sections marked *coming soon* are filled in as each [ticket](docs/PLAN.md#tickets) is finished.
+> **Status:** in development. The TV screens show sample numbers for now. Sections marked *coming soon* are filled in as each [ticket](docs/PLAN.md#tickets) is finished.
 
 ## How it works
 
@@ -35,7 +35,8 @@ You need a TV with Chromecast or Google Cast, on the same network as the laptop.
 1. Open the TV page in Chrome.
 2. Open the Chrome menu and choose **Cast** (it may be under **Save and share**).
 3. Select the TV, with **Cast tab** as the source.
-4. Keep the tab open and the laptop awake during the game.
+4. Press `F` to make the page fullscreen, so it fills the TV.
+5. Keep the tab open and the laptop awake during the game.
 
 An HDMI cable also works. *These steps will be tested on the real TV in ticket 2.*
 
@@ -43,7 +44,21 @@ An HDMI cable also works. *These steps will be tested on the real TV in ticket 2
 
 The site is hosted on Vercel at [bingo-tv-one.vercel.app](https://bingo-tv-one.vercel.app), which serves the `public/` folder. There is no build step.
 
-*Coming soon: running the game locally (ticket 3) and connecting the database (ticket 5).*
+To run it locally you need [Node.js 22](https://nodejs.org):
+
+```bash
+npm run dev
+```
+
+To run the tests:
+
+```bash
+npm test
+```
+
+Until the game is connected, use the left and right arrow keys to move between the sample screens.
+
+*Coming soon: connecting the database (ticket 5).*
 
 ## Technical specs
 
@@ -69,8 +84,14 @@ The site is hosted on Vercel at [bingo-tv-one.vercel.app](https://bingo-tv-one.v
 ## Project structure
 
 ```
-public/   Pages served by Vercel
-docs/     Plan and screenshots
+public/
+  index.html   TV page
+  css/         Shared styles and TV layout
+  js/shared/   Code used by both the TV and the phone
+  js/tv/       TV page code
+  fonts/       Self-hosted fonts and their licenses
+tests/         Automated tests
+docs/          Plan and screenshots
 ```
 
 ## Plan
@@ -79,4 +100,4 @@ Requirements, decisions and tickets are in [docs/PLAN.md](docs/PLAN.md).
 
 ## License
 
-[MIT](LICENSE)
+The code is under the [MIT license](LICENSE). The fonts keep their own licenses: [Source Serif 4](public/fonts/source-serif-4-OFL.txt) (SIL Open Font License) and [Calligraffitti](public/fonts/calligraffitti-LICENSE.txt) (Apache 2.0).

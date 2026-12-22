@@ -4,14 +4,52 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bingo de Natal</title>
-  <style>
-    body { min-height: 100vh; margin: 0; display: grid; place-content: center; text-align: center; background: #651617; color: #fefaf4; font-family: Georgia, serif; }
-    h1 { margin: 0; font-size: clamp(2.5rem, 8vw, 6rem); }
-    p { font-size: clamp(1.1rem, 2.5vw, 2rem); color: #f2d4eb; }
-  </style>
+  <link rel="preload" href="/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/calligraffitti-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/tv.css">
+  <script type="module" src="/js/tv/main.js"></script>
 </head>
 <body>
-  <h1>Bingo de Natal</h1>
-  <p>Em breve.</p>
+  <main class="panel">
+    <header class="header">
+      <h1 class="header__title">Bingo de Natal</h1>
+      <p class="header__count" id="count" hidden></p>
+    </header>
+
+    <div class="content">
+      <section class="connect" id="connect" hidden>
+        <div class="instructions">
+          <h2 class="instructions__title">Conecte o celular para começar</h2>
+          <ol class="instructions__steps">
+            <li>Abra a câmera do celular</li>
+            <li>Aponte para o código QR</li>
+            <li>Toque no link que aparecer</li>
+          </ol>
+          <p class="instructions__note">O primeiro celular conectado comanda o sorteio.</p>
+        </div>
+        <div class="qr">
+          <img src="/images/qr-sample.svg" alt="Código QR para conectar o celular">
+          <p>Aguardando o celular…</p>
+        </div>
+      </section>
+
+      <section class="game" id="game" hidden>
+        <div class="spotlight">
+          <h2 class="spotlight__label">NÚMERO SORTEADO</h2>
+          <p class="spotlight__number" id="current" aria-live="polite"></p>
+          <p class="spotlight__hint" id="hint"></p>
+        </div>
+        <div class="recent">
+          <h2 class="recent__title">ÚLTIMOS NÚMEROS</h2>
+          <ol class="recent__list" id="recent"></ol>
+        </div>
+        <div class="board" id="board">
+          <h2 class="board__title">Números já sorteados</h2>
+          <ol class="board__numbers" id="board-numbers"></ol>
+        </div>
+      </section>
+    </div>
+  </main>
 </body>
 </html>

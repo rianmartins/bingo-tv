@@ -1,0 +1,308 @@
+/*
+ * The TV design is 1920 x 1080. 1rem equals 10 design pixels and scales with
+ * the window, so every size below is the Figma value divided by 10.
+ */
+html {
+  font-size: min(calc(100vw / 192), calc(100vh / 108));
+}
+
+body {
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--red) 0 1.8rem,
+    var(--pink) 1.8rem 5.6rem,
+    var(--red) 5.6rem 8.4rem
+  );
+  color: var(--wine);
+  font-family: var(--font-text);
+  font-weight: 600;
+}
+
+.panel {
+  position: relative;
+  width: 177.6rem;
+  height: 95.2rem;
+  padding: 3rem 3.6rem 3.4rem 4.4rem;
+  border: 0.4rem solid var(--red);
+  border-radius: 2.8rem;
+  background: var(--cream);
+}
+
+/* Thin decorative line that follows the inside edge of a box. */
+.panel::before,
+.spotlight::before,
+.instructions::before {
+  content: "";
+  position: absolute;
+  border: 0.15rem solid;
+  pointer-events: none;
+}
+
+.panel::before {
+  inset: 0.7rem;
+  border-color: var(--red);
+  border-radius: 2.1rem;
+}
+
+.spotlight::before,
+.instructions::before {
+  inset: 1.6rem;
+  border-color: var(--line-on-wine);
+  border-radius: 1.3rem;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 11.5rem;
+  color: var(--red);
+}
+
+.header__title {
+  font: 400 8.2rem / 11rem var(--font-title);
+}
+
+.header__count {
+  font-size: 4rem;
+  line-height: 5rem;
+}
+
+.content {
+  height: 76.5rem;
+  margin-top: 2.6rem;
+  padding-top: 2.6rem;
+  border-top: 0.1rem solid var(--line);
+}
+
+/* Connect screen */
+
+.connect {
+  display: flex;
+  gap: 3rem;
+  height: 71.2rem;
+}
+
+.instructions {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4.4rem;
+  width: 94.6rem;
+  padding: 0 7.6rem;
+  border-radius: 2.2rem;
+  background: var(--wine);
+  color: var(--cream);
+}
+
+.instructions__title {
+  font-size: 8.4rem;
+  line-height: 9.6rem;
+}
+
+.instructions__steps {
+  display: grid;
+  gap: 2.4rem;
+  list-style: none;
+  counter-reset: step;
+  font-size: 4.2rem;
+  font-weight: 400;
+}
+
+.instructions__steps li {
+  display: flex;
+  align-items: center;
+  gap: 2.4rem;
+  counter-increment: step;
+}
+
+.instructions__steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  border-radius: 1.4rem;
+  background: var(--pink);
+  color: var(--wine);
+  font-size: 3.6rem;
+  font-weight: 600;
+}
+
+.instructions__note {
+  color: var(--pink);
+  font-size: 3.2rem;
+  font-weight: 400;
+}
+
+.qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4rem;
+  width: 71.2rem;
+  border: 0.15rem solid var(--line);
+  border-radius: 2.2rem;
+  background: var(--blush);
+  font-size: 3.8rem;
+}
+
+.qr img {
+  width: 55.5rem;
+  height: 55.5rem;
+}
+
+/* Game screen */
+
+.game {
+  display: grid;
+  grid-template: 13.2rem 55.6rem / 82.6rem 83.2rem;
+  gap: 2.4rem 3rem;
+}
+
+.spotlight {
+  position: relative;
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3.9rem;
+  border-radius: 2.2rem;
+  background: var(--wine);
+  color: var(--pink);
+}
+
+.spotlight__label {
+  font-size: 3.2rem;
+  line-height: 4.2rem;
+  letter-spacing: 0.4rem;
+}
+
+.spotlight__number {
+  height: 38.6rem;
+  padding-top: 6.9rem;
+  color: var(--cream);
+  font-size: 32rem;
+  line-height: 31.2rem;
+  letter-spacing: -0.8rem;
+}
+
+.spotlight__number--empty {
+  font-size: 24rem;
+}
+
+.spotlight__hint {
+  font-size: 3.6rem;
+  font-weight: 400;
+  line-height: 4.8rem;
+}
+
+.recent__title {
+  font-size: 2.8rem;
+  line-height: 3.4rem;
+  letter-spacing: 0.23rem;
+}
+
+.recent__list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.4rem;
+  margin-top: 1rem;
+  list-style: none;
+}
+
+.recent__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  height: 8.8rem;
+  border: 0.2rem solid var(--line-strong);
+  border-radius: 1.2rem;
+  font-size: 5.6rem;
+}
+
+.recent__letter {
+  color: var(--muted);
+  font-size: 3.1rem;
+}
+
+.recent__item--empty {
+  color: var(--muted);
+}
+
+.recent__item--latest {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--cream);
+}
+
+.recent__item--latest .recent__letter {
+  color: var(--pink);
+}
+
+.board {
+  padding: 2.05rem 2.05rem 0 2.25rem;
+  border: 0.15rem solid var(--line);
+  border-radius: 2.2rem;
+  background: var(--blush);
+}
+
+.board__title {
+  font-size: 4.4rem;
+  line-height: 5.2rem;
+}
+
+.board__numbers {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 0.5rem 0.6rem;
+  margin-top: 1.8rem;
+  list-style: none;
+}
+
+.board__number {
+  display: grid;
+  place-items: center;
+  height: 4rem;
+  border: 0.1rem solid var(--line-soft);
+  border-radius: 0.7rem;
+  background: var(--cream);
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.board__number--drawn {
+  border-color: var(--wine);
+  background: var(--wine);
+  color: var(--cream);
+}
+
+.board__number--latest {
+  border-color: var(--red);
+  background: var(--red);
+}
+
+/* With the board hidden, the current number takes the full width. */
+.game--board-hidden {
+  grid-template: 54.8rem 13.2rem / 1fr;
+  gap: 3.2rem;
+}
+
+.game--board-hidden .spotlight {
+  grid-row: auto;
+  gap: 2.4rem;
+}
+
+.game--board-hidden .spotlight__number {
+  height: 32rem;
+  padding-top: 0.4rem;
+}
