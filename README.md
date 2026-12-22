@@ -65,7 +65,15 @@ To run the tests:
 npm test
 ```
 
-*Coming soon: connecting the database (ticket 5).*
+### Database
+
+On Vercel, games are saved in Upstash Redis, because the TV and the phone need to share the same game. To host your own copy:
+
+1. In your Vercel project, open **Storage** and add **Upstash for Redis**. The free plan is enough.
+2. Connect it to the project without a custom prefix. This sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`.
+3. Redeploy the project.
+
+A game is deleted a week after its last change. No personal data is stored.
 
 ## Technical specs
 

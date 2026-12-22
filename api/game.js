@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { applyAction, createGame, isAction, publicView } from '../server/game-rules.js';
-import { getRecord, saveRecord, updateRecord } from '../server/game-store.js';
+import { getStore } from '../server/game-store.js';
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -33,7 +33,7 @@ async function readBody(request) {
 }
 
 async function findRecord(id) {
-  const record = typeof id === 'string' ? await getRecord(id) : null;
+  const record = typeof id === 'string' ? await getStore().get(id) : null;
   if (!record) throw new HttpError(404, 'Game not found');
   return record;
 }
@@ -49,7 +49,7 @@ export const GET = handle(async (request) => {
 export const POST = handle(async () => {
   const [id, key] = [randomUUID(), randomUUID()];
   const game = createGame();
-  await saveRecord(id, { key, game });
+  await getStore().save(id, { key, game });
   return json({ id, key, game: publicView(game) }, 201);
 });
 
@@ -64,7 +64,7 @@ export const PATCH = handle(async (request) => {
   const game = applyAction(record.game, action, revision);
   if (game === record.game) return json({ game: publicView(game) });
 
-  const saved = await updateRecord(id, { ...record, game }, record.game.revision);
+  const saved = await getStore().update(id, { ...record, game }, record.game.revision);
   // Someone else changed the game first: return their result instead of acting twice.
   const current = saved ? game : (await findRecord(id)).game;
   return json({ game: publicView(current) });

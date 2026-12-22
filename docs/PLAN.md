@@ -86,13 +86,13 @@ Automated tests: all 99 numbers appear exactly once; a double press draws once; 
 **Acceptance test:** draw, undo, refresh the page, and start a new game.
 
 ### 4. Phone remote
-Phone page built from the approved Figma screens, QR pairing and the one-host rule. Runs on your local Wi-Fi.
+Phone page built from the approved Figma screens, QR pairing and the one-host rule. Works at the public address, on Wi-Fi or mobile data.
 Includes the drawn-numbers screen and the switch that shows or hides the TV board.
 **Acceptance test:** scan, draw, undo and start a new game from your phone. Review the drawn numbers, then hide and show the TV board. Then scan with a second phone and check it is refused.
 
 ### 5. Put it online
 Connect the Redis database to the Vercel project created in ticket 1.
-**Acceptance test:** open the public address on the laptop, cast it, and control it with the phone on mobile data instead of Wi-Fi.
+**Acceptance test:** open the public address on the laptop, draw some numbers, then refresh and find the same game.
 
 ### 6. Voice (optional)
 Free Brazilian Portuguese audio for the 99 numbers, with an on/off switch.
@@ -101,6 +101,8 @@ Free Brazilian Portuguese audio for the 99 numbers, with an on/off switch.
 ### 7. Rehearsal and final README
 Complete the setup, how-to-play, mirroring and troubleshooting instructions.
 **Acceptance test:** follow only the README and play a full round with the printed cards.
+
+Ticket 5 is done before ticket 4, so the phone remote can be tested at the public address.
 
 Tickets 1-5 are enough to play on Christmas. Ticket 6 can be skipped if time is short.
 

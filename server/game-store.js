@@ -1,31 +1,31 @@
-/**
- * Keeps games in memory, for local use.
- * Ticket 5 adds the Redis storage used on Vercel, where memory isn't shared
- * between requests.
- */
-const records = new Map();
-
-function assertAvailable() {
-  if (process.env.VERCEL) throw new Error('The game database is not connected yet');
-}
-
-export async function getRecord(id) {
-  assertAvailable();
-  return structuredClone(records.get(id) ?? null);
-}
-
-export async function saveRecord(id, record) {
-  assertAvailable();
-  records.set(id, structuredClone(record));
-}
+import { createMemoryStore } from './memory-store.js';
+import { createRedisStore } from './redis-store.js';
 
 /**
- * Saves the record only if the stored game is still at `expectedRevision`.
- * @returns {Promise<boolean>} Whether it was saved.
+ * @typedef {{ key: string, game: import('./game-rules.js').Game }} GameRecord
+ *
+ * @typedef {object} GameStore
+ * @property {(id: string) => Promise<GameRecord | null>} get
+ * @property {(id: string, record: GameRecord) => Promise<void>} save
+ * @property {(id: string, record: GameRecord, expectedRevision: number) => Promise<boolean>} update
+ *   Saves only if the stored game is still at `expectedRevision`, and returns
+ *   whether it did.
  */
-export async function updateRecord(id, record, expectedRevision) {
-  assertAvailable();
-  if (records.get(id)?.game.revision !== expectedRevision) return false;
-  records.set(id, structuredClone(record));
-  return true;
+
+/** @returns {GameStore} */
+function createStore() {
+  // Set by the Upstash integration on Vercel.
+  const { KV_REST_API_URL: url, KV_REST_API_TOKEN: token, VERCEL } = process.env;
+  if (url && token) return createRedisStore({ url, token });
+  // Memory isn't shared between requests on Vercel, so games would disappear.
+  if (VERCEL) throw new Error('KV_REST_API_URL and KV_REST_API_TOKEN are not set');
+  return createMemoryStore();
+}
+
+let store;
+
+/** Created on first use, so a missing setting becomes an API error. */
+export function getStore() {
+  store ??= createStore();
+  return store;
 }
